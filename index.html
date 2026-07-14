@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Camp'Ardoise</title>
+<meta name="theme-color" content="#020617" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  html, body { background:#020617; margin:0; padding:0; overscroll-behavior:none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.6; }
+  * { -webkit-tap-highlight-color: transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+function Icon({ path, className, strokeWidth = 2 }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+         strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {path}
+    </svg>
+  );
+}
+const IconPlus = (p) => <Icon {...p} path={<><path d="M12 5v14M5 12h14"/></>} />;
+const IconSearch = (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>} />;
+const IconPhone = (p) => <Icon {...p} path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.902.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.908.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>} />;
+const IconClock = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></>} />;
+const IconX = (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} strokeWidth={p.strokeWidth || 2.5} />;
+const IconMinus = (p) => <Icon {...p} path={<path d="M5 12h14"/>} strokeWidth={3} />;
+const IconCreditCard = (p) => <Icon {...p} path={<><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></>} />;
+const IconBanknote = (p) => <Icon {...p} path={<><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></>} />;
+const IconFileCheck2 = (p) => <Icon {...p} path={<><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="m3 15 2 2 4-4"/><path d="M14 2v5h5"/></>} />;
+const IconMoreHorizontal = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></>} />;
+const IconCheckCircle2 = (p) => <Icon {...p} path={<><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></>} strokeWidth={p.strokeWidth || 2.5} />;
+const IconArrowLeft = (p) => <Icon {...p} path={<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>} />;
+const IconTrash2 = (p) => <Icon {...p} path={<><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></>} />;
+const IconPencil = (p) => <Icon {...p} path={<><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></>} />;
+const IconChevronRight = (p) => <Icon {...p} path={<path d="m9 18 6-6-6-6"/>} />;
+const IconCalendar = (p) => <Icon {...p} path={<><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></>} />;
+const IconSettings = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>} />;
+const IconListChecks = (p) => <Icon {...p} path={<><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></>} />;
+const IconUsers = (p) => <Icon {...p} path={<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>} />;
+const IconHistory = (p) => <Icon {...p} path={<><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></>} />;
+const IconAlertTriangle = (p) => <Icon {...p} path={<><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></>} />;
+const IconBeer = (p) => <Icon {...p} path={<><path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2 2 0 0 1 0-4c.78 0 1.57-.5 2.5-.5S9.44 4 11 4s2 1 3 1 1.72-.5 2.5-.5a2 2 0 0 1 0 4c-.78 0-1.5-.5-2.5-.5Z"/><path d="M5 8v12a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V8"/></>} />;
+const IconWine = (p) => <Icon {...p} path={<><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></>} />;
+const IconMartini = (p) => <Icon {...p} path={<><path d="M8 22h8M12 11v11M2 3h20L12 11 2 3Z"/></>} />;
+const IconCupSoda = (p) => <Icon {...p} path={<><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0M12 8V2M9 4l3-2 3 2"/></>} />;
+const IconCoffee = (p) => <Icon {...p} path={<><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></>} />;
+const IconSparkles = (p) => <Icon {...p} path={<><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></>} />;
+
+const toCents = (euros) => Math.round(euros * 100);
+const fromCents = (cents) => cents / 100;
+const fmt = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const money = (cents) => fmt.format(fromCents(cents));
+const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+const CATEGORY_ICONS = {
+  favorites: IconSparkles,
+  cocktails: IconMartini,
+  beers: IconBeer,
+  wines: IconWine,
+  spirits: IconSparkles,
+  softs: IconCupSoda,
+};
+const iconFor = (categoryId) => CATEGORY_ICONS[categoryId] || IconCoffee;
+
+const normalizeSearch = (str) =>
+  str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const fuzzyMatch = (haystack, needle) => {
+  const n = normalizeSearch(needle).trim();
+  if (!n) return true;
+  return normalizeSearch(haystack).includes(n);
+};
+
+const SEED = {
+  categories: [
+    { id: "favorites", name: "Favorite 🌟", displayOrder: 0 },
+    { id: "cocktails", name: "Cocktails 🍹", displayOrder: 1 },
+    { id: "beers", name: "Bières 🍺", displayOrder: 2 },
+    { id: "wines", name: "Vins 🍷", displayOrder: 3 },
+    { id: "spirits", name: "Apéritifs & Spiritueux 🥃", displayOrder: 4 },
+    { id: "softs", name: "Boissons Soft & Eaux 🥤", displayOrder: 5 },
+  ],
+  options: [
+    { id: "opt_sirop", name: "Sirop", additionalPrice: 0.5 },
+    { id: "opt_picon", name: "Picon", additionalPrice: 1.0 },
+  ],
+  products: [
+    { id: "fav-mojito", categoryId: "favorites", name: "Mojito (selon arrivage)", priceCents: 800, allowOptions: false },
+    { id: "fav-heineken-pinte", categoryId: "favorites", name: "Heineken (Pinte 50cl)", priceCents: 700, allowOptions: true },
+    { id: "fav-ricard", categoryId: "favorites", name: "Ricard 45", priceCents: 400, allowOptions: false },
+    { id: "fav-limonade", categoryId: "favorites", name: "Limonade", priceCents: 250, allowOptions: true },
+    { id: "c-spritz", categoryId: "cocktails", name: "Spritz", priceCents: 800, allowOptions: false },
+    { id: "c-bloody", categoryId: "cocktails", name: "Bloody Mary", priceCents: 800, allowOptions: false },
+    { id: "c-tequila", categoryId: "cocktails", name: "Tequila Sunrise", priceCents: 800, allowOptions: false },
+    { id: "c-rhum-sun", categoryId: "cocktails", name: "Rhum Sunrise", priceCents: 600, allowOptions: false },
+    { id: "c-rhum-arr", categoryId: "cocktails", name: "Rhum arrangé", priceCents: 600, allowOptions: false },
+    { id: "c-rhum-trois", categoryId: "cocktails", name: "Rhum Trois-Rivières", priceCents: 700, allowOptions: false },
+    { id: "c-whisky-jap", categoryId: "cocktails", name: "Whisky Japonais", priceCents: 700, allowOptions: false },
+    { id: "c-don-papa", categoryId: "cocktails", name: "Don Papa", priceCents: 700, allowOptions: false },
+    { id: "c-mojito", categoryId: "cocktails", name: "Mojito (selon arrivage)", priceCents: 800, allowOptions: false },
+    { id: "c-virgin", categoryId: "cocktails", name: "Virgin Mojito", priceCents: 700, allowOptions: false },
+    { id: "c-vodka-red", categoryId: "cocktails", name: "Vodka Redbull", priceCents: 900, allowOptions: false },
+    { id: "c-jagerbomb", categoryId: "cocktails", name: "Jägerbomb", priceCents: 900, allowOptions: false },
+    { id: "c-orgasme", categoryId: "cocktails", name: "Orgasme", priceCents: 1000, allowOptions: false },
+    { id: "c-pina", categoryId: "cocktails", name: "Piña Colada", priceCents: 800, allowOptions: false },
+    { id: "c-manhattan", categoryId: "cocktails", name: "Manhattan", priceCents: 800, allowOptions: false },
+    { id: "c-cuba", categoryId: "cocktails", name: "Cuba libre", priceCents: 800, allowOptions: false },
+    { id: "c-gin-tonic", categoryId: "cocktails", name: "Gin Tonic", priceCents: 800, allowOptions: false },
+    { id: "b-heineken-demi", categoryId: "beers", name: "Heineken (Demi 25cl)", priceCents: 350, allowOptions: true },
+    { id: "b-heineken-pinte", categoryId: "beers", name: "Heineken (Pinte 50cl)", priceCents: 700, allowOptions: true },
+    { id: "b-affligem-demi", categoryId: "beers", name: "Affligem (Demi 25cl)", priceCents: 400, allowOptions: true },
+    { id: "b-affligem-pinte", categoryId: "beers", name: "Affligem (Pinte 50cl)", priceCents: 800, allowOptions: true },
+    { id: "b-monaco", categoryId: "beers", name: "Monaco (Heineken)", priceCents: 400, allowOptions: false },
+    { id: "b-desperados", categoryId: "beers", name: "Desperados", priceCents: 450, allowOptions: false },
+    { id: "b-zero", categoryId: "beers", name: "Bière Zéro (sans alcool)", priceCents: 450, allowOptions: false },
+    { id: "b-levrette", categoryId: "beers", name: "Levrette", priceCents: 600, allowOptions: false },
+    { id: "b-kekette", categoryId: "beers", name: "Kékette", priceCents: 600, allowOptions: false },
+    { id: "b-rince", categoryId: "beers", name: "Rince Cochon", priceCents: 600, allowOptions: false },
+    { id: "b-panache", categoryId: "beers", name: "Panaché", priceCents: 400, allowOptions: false },
+    { id: "b-biere-sa", categoryId: "beers", name: "Bière SA", priceCents: 400, allowOptions: false },
+    { id: "b-tango", categoryId: "beers", name: "Tango", priceCents: 400, allowOptions: false },
+    { id: "v-verre", categoryId: "wines", name: "Verre de vin (Rouge, Rosé, Blanc)", priceCents: 300, allowOptions: false },
+    { id: "v-bouteille", categoryId: "wines", name: "Bouteille (Rouge, Rosé, Blanc)", priceCents: 1700, allowOptions: false },
+    { id: "v-pichet-25", categoryId: "wines", name: "Pichet 25 cl", priceCents: 600, allowOptions: false },
+    { id: "v-pichet-50", categoryId: "wines", name: "Pichet 50 cl", priceCents: 800, allowOptions: false },
+    { id: "s-ricard", categoryId: "spirits", name: "Ricard 45", priceCents: 400, allowOptions: false },
+    { id: "s-gin", categoryId: "spirits", name: "Gin", priceCents: 500, allowOptions: false },
+    { id: "s-martini", categoryId: "spirits", name: "Martini", priceCents: 400, allowOptions: false },
+    { id: "s-pacific", categoryId: "spirits", name: "Pacific", priceCents: 400, allowOptions: false },
+    { id: "s-muscat", categoryId: "spirits", name: "Muscat", priceCents: 400, allowOptions: false },
+    { id: "s-baileys", categoryId: "spirits", name: "Bailey's ou Crème de Rhum", priceCents: 500, allowOptions: false },
+    { id: "s-jet", categoryId: "spirits", name: "Jet 27 ou 31", priceCents: 500, allowOptions: false },
+    { id: "s-jager", categoryId: "spirits", name: "Jagermeister", priceCents: 500, allowOptions: false },
+    { id: "s-champ-bout", categoryId: "spirits", name: "Bouteille de Champagne", priceCents: 4500, allowOptions: false },
+    { id: "s-cremant", categoryId: "spirits", name: "Crémant (Verre à 4€)", priceCents: 2700, allowOptions: false },
+    { id: "so-limonade", categoryId: "softs", name: "Limonade", priceCents: 250, allowOptions: true },
+    { id: "so-cafe-court", categoryId: "softs", name: "Café court", priceCents: 150, allowOptions: false },
+    { id: "so-grand-cafe", categoryId: "softs", name: "Grand café", priceCents: 250, allowOptions: false },
+    { id: "so-diabolo", categoryId: "softs", name: "Diabolo", priceCents: 300, allowOptions: true },
+    { id: "so-canette", categoryId: "softs", name: "Canette soft", priceCents: 300, allowOptions: true },
+    { id: "so-redbull", categoryId: "softs", name: "Red Bull", priceCents: 400, allowOptions: false },
+    { id: "so-cristaline", categoryId: "softs", name: "Cristaline Pétillante 1.5L", priceCents: 500, allowOptions: false },
+    { id: "so-evian-repas", categoryId: "softs", name: "Evian 1.5L (avec repas) fraîche", priceCents: 300, allowOptions: false },
+    { id: "so-evian-hors", categoryId: "softs", name: "Evian 1.5L (hors repas) fraîche", priceCents: 500, allowOptions: false },
+    { id: "so-tisane", categoryId: "softs", name: "Tisane & Infusion & Thé", priceCents: 250, allowOptions: false },
+  ].map((p) => ({ ...p, imageUrl: null, price: fromCents(p.priceCents) })),
+  clientNotes: [],
+};
+
+const STORAGE_PREFIX = "campardoise::bar::";
+const SESSION_KEY = "campardoise::session";
+
+function loadBarState(barPassword) {
+  const raw = localStorage.getItem(STORAGE_PREFIX + barPassword);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function saveBarState(barPassword, state) {
+  localStorage.setItem(STORAGE_PREFIX + barPassword, JSON.stringify(state));
+}
+function barExists(barPassword) {
+  return localStorage.getItem(STORAGE_PREFIX + barPassword) !== null;
+}
+
+function useBarState(barPassword) {
+  const [state, setState] = useState(() => (barPassword ? loadBarState(barPassword) : null));
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  useEffect(() => {
+    if (!barPassword) return;
+    setState(loadBarState(barPassword));
+  }, [barPassword]);
+
+  useEffect(() => {
+    if (!barPassword) return;
+    const key = STORAGE_PREFIX + barPassword;
+    const onStorage = (e) => {
+      if (e.key === key && e.newValue) {
+        try { setState(JSON.parse(e.newValue)); } catch {}
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    const interval = setInterval(() => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      if (raw !== JSON.stringify(stateRef.current)) {
+        try { setState(JSON.parse(raw)); } catch {}
+      }
+    }, 700);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      clearInterval(interval);
+    };
+  }, [barPassword]);
+
+  const update = useCallback((updater) => {
+    setState((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      if (barPassword) saveBarState(barPassword, next);
+      return next;
+    });
+  }, [barPassword]);
+
+  return [state, update];
+}
+
+function AuthScreen({ onEnter }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleCreate = () => {
+    const pwd = password.trim();
+    if (!pwd) return setError("Merci de saisir un mot de passe pour créer l'espace.");
+    if (barExists(pwd)) { setError("Un espace existe déjà avec ce mot de passe. Utilisez « Rejoindre un Bar existant »."); return; }
+    saveBarState(pwd, SEED);
+    onEnter(pwd);
+  };
+  const handleJoin = () => {
+    const pwd = password.trim();
+    if (!pwd) return setError("Merci de saisir le mot de passe du bar à rejoindre.");
+    if (!barExists(pwd)) { setError("Aucun espace ne correspond à ce mot de passe. Créez-le d'abord."); return; }
+    onEnter(pwd);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-indigo-600 mb-4 shadow-lg shadow-indigo-950/50">
+            <IconWine className="w-8 h-8 text-white" />
+          </div>
+          <h1 className="text-3xl font-extrabold text-white tracking-tight">Camp'Ardoise</h1>
+          <p className="text-slate-400 mt-1 text-sm">Le carnet de notes du bar, sans papier.</p>
+        </div>
+        <div className="bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-800">
+          <label className="block text-sm font-semibold text-slate-300 mb-2">Mot de passe de session</label>
+          <input
+            type="text" value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(""); }}
+            placeholder="Ex: chesnaie2026"
+            className="w-full h-14 px-4 rounded-2xl bg-slate-800 text-white text-lg placeholder-slate-500 border border-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            autoFocus
+          />
+          {error && (
+            <div className="mt-3 flex items-start gap-2 text-amber-400 text-sm bg-amber-950/40 border border-amber-900 rounded-xl p-3">
+              <IconAlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+          <div className="mt-6 space-y-3">
+            <button onClick={handleCreate} className="w-full h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] transition text-white font-bold text-base shadow-lg shadow-indigo-950/40">
+              Créer un espace Bar
+            </button>
+            <button onClick={handleJoin} className="w-full h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] transition text-white font-bold text-base border border-slate-700">
+              Rejoindre un Bar existant
+            </button>
+          </div>
+        </div>
+        <p className="text-center text-slate-600 text-xs mt-6">
+          Tous les appareils utilisant le même mot de passe partagent en direct les mêmes catégories, produits et ardoises clients.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function TopBar({ title, onBack, right }) {
+  return (
+    <div className="sticky top-0 z-20 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center gap-3">
+      {onBack && (
+        <button onClick={onBack} className="w-11 h-11 rounded-2xl bg-slate-900 flex items-center justify-center active:scale-95 transition shrink-0">
+          <IconArrowLeft className="w-5 h-5 text-slate-300" />
+        </button>
+      )}
+      <h1 className="text-lg font-bold text-white truncate flex-1">{title}</h1>
+      {right}
+    </div>
+  );
+}
+
+function Modal({ children, onClose, maxW = "max-w-md" }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
+      <div className={`w-full ${maxW} bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function timeAgo(iso) {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "à l'instant";
+  if (mins < 60) return `il y a ${mins} min`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `il y a ${hrs} h`;
+  return new Date(iso).toLocaleDateString("fr-FR");
+}
+
+function ClientNotesTab({ bar, updateBar, onOpenClient }) {
+  const [search, setSearch] = useState("");
+  const [showNewModal, setShowNewModal] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState(null);
+
+  const activeNotes = (bar.clientNotes || []).filter((n) => n.status === "active");
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return activeNotes;
+    return activeNotes.filter((n) => n.name.toLowerCase().includes(q) || (n.phone || "").toLowerCase().includes(q));
+  }, [activeNotes, search]);
+  const sorted = [...filtered].sort((a, b) => {
+    const aLast = a.orders.length ? a.orders[a.orders.length - 1].timestamp : a.createdAt;
+    const bLast = b.orders.length ? b.orders[b.orders.length - 1].timestamp : b.createdAt;
+    return new Date(bLast) - new Date(aLast);
+  });
+
+  const createNote = (name, phone, force) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const existing = activeNotes.find((n) => n.name.trim().toLowerCase() === trimmed.toLowerCase());
+    if (existing && !force) { setDuplicateWarning({ name: trimmed, existing, phone }); return; }
+    const newNote = {
+      id: uid("note"), name: trimmed, phone: phone.trim() || null, status: "active",
+      createdAt: new Date().toISOString(), closedAt: null, paymentMethod: null, orders: [], totalAmountCents: 0,
+    };
+    updateBar((prev) => ({ ...prev, clientNotes: [...(prev.clientNotes || []), newNote] }));
+    setShowNewModal(false); setDuplicateWarning(null);
+  };
+
+  return (
+    <div className="pb-28">
+      <TopBar title="Ardoises actives" right={
+        <span className="text-xs font-semibold text-indigo-300 bg-indigo-950/60 px-3 py-1.5 rounded-full">
+          {activeNotes.length} ouverte{activeNotes.length !== 1 ? "s" : ""}
+        </span>
+      } />
+      <div className="px-4 pt-4">
+        <div className="relative">
+          <IconSearch className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un client..."
+                 className="w-full h-14 pl-12 pr-4 rounded-2xl bg-slate-900 text-white placeholder-slate-500 border border-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+      </div>
+      {sorted.length === 0 ? (
+        <div className="px-4 mt-16 text-center">
+          <IconUsers className="w-12 h-12 text-slate-700 mx-auto mb-3" />
+          <p className="text-slate-500 font-medium">{search ? "Aucun client ne correspond à cette recherche." : "Aucune ardoise ouverte pour l'instant."}</p>
+          {!search && <p className="text-slate-600 text-sm mt-1">Touchez le bouton + pour ouvrir la première note.</p>}
+        </div>
+      ) : (
+        <div className="px-4 mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {sorted.map((note) => {
+            const lastTs = note.orders.length ? note.orders[note.orders.length - 1].timestamp : note.createdAt;
+            return (
+              <button key={note.id} onClick={() => onOpenClient(note.id)}
+                      className="text-left bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-3xl p-5 transition active:scale-[0.98] shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-bold text-white text-lg leading-tight">{note.name}</h3>
+                  <IconChevronRight className="w-5 h-5 text-slate-600 shrink-0 mt-0.5" />
+                </div>
+                {note.phone && (
+                  <div className="flex items-center gap-1.5 text-slate-500 text-sm mt-1">
+                    <IconPhone className="w-3.5 h-3.5" />{note.phone}
+                  </div>
+                )}
+                <div className={`mt-4 text-3xl font-extrabold ${note.totalAmountCents > 0 ? "text-emerald-400" : "text-slate-600"}`}>
+                  {money(note.totalAmountCents)}
+                </div>
+                <div className="flex items-center gap-1.5 text-slate-500 text-xs mt-2">
+                  <IconClock className="w-3 h-3" />{timeAgo(lastTs)}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <button onClick={() => setShowNewModal(true)}
+              className="fixed bottom-24 right-5 w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition shadow-2xl shadow-indigo-950/60 flex items-center justify-center z-30"
+              aria-label="Nouvelle ardoise">
+        <IconPlus className="w-8 h-8 text-white" />
+      </button>
+      {showNewModal && <NewClientModal onClose={() => setShowNewModal(false)} onCreate={createNote} />}
+      {duplicateWarning && (
+        <Modal onClose={() => setDuplicateWarning(null)}>
+          <div className="p-6">
+            <div className="w-12 h-12 rounded-2xl bg-amber-950/60 flex items-center justify-center mb-4">
+              <IconAlertTriangle className="w-6 h-6 text-amber-400" />
+            </div>
+            <h2 className="text-white font-bold text-lg mb-2">Ardoise déjà ouverte</h2>
+            <p className="text-slate-400 text-sm mb-6">
+              Une ardoise est déjà ouverte au nom de « {duplicateWarning.name} ». Voulez-vous y accéder directement ou forcer une note homonyme ?
+            </p>
+            <div className="space-y-3">
+              <button onClick={() => { onOpenClient(duplicateWarning.existing.id); setDuplicateWarning(null); setShowNewModal(false); }}
+                      className="w-full h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold active:scale-[0.98] transition">
+                Accéder à l'ardoise existante
+              </button>
+              <button onClick={() => createNote(duplicateWarning.name, duplicateWarning.phone || "", true)}
+                      className="w-full h-14 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-bold active:scale-[0.98] transition">
+                Forcer une note homonyme
+              </button>
+              <button onClick={() => setDuplicateWarning(null)}
+                      className="w-full h-12 rounded-2xl bg-slate-800 text-slate-300 font-semibold active:scale-[0.98] transition">
+                Annuler
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function NewClientModal({ onClose, onCreate }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  return (
+    <Modal onClose={onClose}>
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-white font-bold text-lg">Nouvelle ardoise</h2>
+          <button onClick={onClose} className="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center">
+            <IconX className="w-5 h-5 text-slate-400" />
+          </button>
+        </div>
+        <label className="block text-sm font-semibold text-slate-300 mb-2">Nom du client / Identifiant *</label>
+        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Emplacement 104 - Legrand"
+               className="w-full h-14 px-4 rounded-2xl bg-slate-800 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 mb-4" />
+        <label className="block text-sm font-semibold text-slate-300 mb-2">Téléphone (optionnel)</label>
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06 12 34 56 78" inputMode="tel"
+               className="w-full h-14 px-4 rounded-2xl bg-slate-800 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <button onClick={() => onCreate(name, phone, false)} disabled={!name.trim()}
+                className="w-full h-14 mt-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold active:scale-[0.98] transition">
+          Ouvrir l'ardoise
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function OrderScreen({ bar, updateBar, noteId, onBack }) {
+  const note = (bar.clientNotes || []).find((n) => n.id === noteId);
+  const categories = [...(bar.categories || [])].sort((a, b) => a.displayOrder - b.displayOrder);
+  const [activeCat, setActiveCat] = useState(categories[0]?.id || null);
+  const [cart, setCart] = useState({});
+  const [cartOpen, setCartOpen] = useState(true);
+  const [productSearch, setProductSearch] = useState("");
+  const searchInputRef = useRef(null);
+  const [optionProduct, setOptionProduct] = useState(null);
+  const [tempSelectedOptions, setTempSelectedOptions] = useState([]);
+
+  if (!note) {
+    return (
+      <div className="p-6">
+        <p className="text-slate-400">Cette ardoise n'existe plus.</p>
+        <button onClick={onBack} className="mt-4 text-indigo-400 font-semibold">Retour</button>
+      </div>
+    );
+  }
+
+  const searchActive = productSearch.trim().length > 0;
+  const products = searchActive
+    ? (bar.products || []).filter((p) => fuzzyMatch(p.name, productSearch))
+    : (bar.products || []).filter((p) => p.categoryId === activeCat);
+  const options = bar.options || [];
+
+  const optionsKey = (optionIds) => [...optionIds].sort().join("-");
+  const unitPriceCents = (product, optionIds) =>
+    (product?.priceCents || 0) + optionIds.reduce((s, oId) => {
+      const opt = options.find((o) => o.id === oId);
+      return s + (opt ? toCents(opt.additionalPrice) : 0);
+    }, 0);
+
+  const cartEntries = Object.values(cart);
+  const cartCount = cartEntries.reduce((s, e) => s + e.qty, 0);
+  const cartTotalCents = cartEntries.reduce((s, e) => {
+    const product = bar.products.find((p) => p.id === e.productId);
+    return s + unitPriceCents(product, e.optionIds) * e.qty;
+  }, 0);
+
+  const qtyForProductBase = (productId) => cartEntries.filter((e) => e.productId === productId).reduce((s, e) => s + e.qty, 0);
+
+  const addToCart = (productId, optionIds) => {
+    const key = `${productId}::${optionsKey(optionIds)}`;
+    setCart((prev) => ({ ...prev, [key]: { productId, optionIds, qty: (prev[key]?.qty || 0) + 1 } }));
+  };
+
+  const handleProductTap = (product) => {
+    if (product.allowOptions) { setOptionProduct(product); setTempSelectedOptions([]); }
+    else addToCart(product.id, []);
+  };
+  const confirmOptions = () => {
+    if (optionProduct) { addToCart(optionProduct.id, tempSelectedOptions); setOptionProduct(null); }
+  };
+  const toggleTempOption = (optId) => {
+    setTempSelectedOptions((prev) => prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId]);
+  };
+  const adjustCartQty = (key, delta) => {
+    setCart((prev) => {
+      const item = prev[key];
+      if (!item) return prev;
+      const newQty = item.qty + delta;
+      if (newQty <= 0) { const { [key]: _, ...rest } = prev; return rest; }
+      return { ...prev, [key]: { ...item, qty: newQty } };
+    });
+  };
+
+  const validateOrder = () => {
+    if (cartEntries.length === 0) return;
+    const items = cartEntries.map((e) => {
+      const product = bar.products.find((p) => p.id === e.productId);
+      const selectedOpts = e.optionIds.map((oId) => options.find((o) => o.id === oId)).filter(Boolean);
+      const unitCents = unitPriceCents(product, e.optionIds);
+      return {
+        productId: e.productId, productName: product?.name || "Produit", optionIds: e.optionIds,
+        optionNames: selectedOpts.map((o) => o.name), quantity: e.qty,
+        priceAtPurchase: fromCents(unitCents), priceAtPurchaseCents: unitCents,
+      };
+    });
+    const orderTotal = items.reduce((s, it) => s + it.priceAtPurchaseCents * it.quantity, 0);
+    updateBar((prev) => ({
+      ...prev,
+      clientNotes: prev.clientNotes.map((n) => n.id === noteId ? {
+        ...n,
+        orders: [...n.orders, { orderId: uid("ord"), timestamp: new Date().toISOString(), items }],
+        totalAmountCents: n.totalAmountCents + orderTotal,
+      } : n),
+    }));
+    setCart({});
+    setTimeout(() => onBack(), 350);
+  };
+
+  return (
+    <div className="pb-40">
+      <TopBar title={note.name} onBack={onBack} />
+      <div className="sticky top-[68px] z-20 bg-slate-950 px-4 pt-3 pb-2 border-b border-slate-900">
+        <div className="relative">
+          <IconSearch className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input ref={searchInputRef} value={productSearch} onChange={(e) => setProductSearch(e.target.value)}
+                 placeholder="Rechercher un article... (ex: Ver, He, Mojito)"
+                 className="w-full h-14 pl-12 pr-14 rounded-2xl bg-slate-900 text-white placeholder-slate-500 border border-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 text-base"
+                 autoComplete="off" />
+          {searchActive && (
+            <button type="button" onClick={() => { setProductSearch(""); searchInputRef.current?.blur(); }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-90 transition flex items-center justify-center"
+                    aria-label="Effacer la recherche">
+              <IconX className="w-5 h-5 text-slate-300" />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="px-4 pt-3">
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 flex items-center justify-between">
+          <span className="text-slate-400 text-sm font-medium">Note actuelle</span>
+          <span className="text-emerald-400 font-bold text-lg">{money(note.totalAmountCents)}</span>
+        </div>
+      </div>
+      {!searchActive && (
+        <div className="mt-3 px-4">
+          <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
+            {categories.map((cat) => {
+              const CatIcon = iconFor(cat.id);
+              const active = cat.id === activeCat;
+              return (
+                <button key={cat.id} onClick={() => setActiveCat(cat.id)}
+                        className={`shrink-0 flex items-center gap-2 h-12 px-4 rounded-2xl font-semibold text-sm whitespace-nowrap transition active:scale-95 ${active ? "bg-indigo-600 text-white shadow-lg shadow-indigo-950/40" : "bg-slate-900 text-slate-400 border border-slate-800"}`}>
+                  <CatIcon className="w-4 h-4" />{cat.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      <div className="px-4 mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {products.map((product) => {
+          const qty = qtyForProductBase(product.id);
+          const ProductIcon = iconFor(product.categoryId);
+          return (
+            <button key={product.id} type="button" onClick={() => handleProductTap(product)}
+                    className="relative bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-3 shadow-sm text-left active:scale-[0.98] active:bg-slate-800 transition select-none">
+              {qty > 0 && (
+                <span className="absolute -top-2 -right-2 min-w-7 h-7 px-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shadow-lg z-10">x{qty}</span>
+              )}
+              <div className="w-11 h-11 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">
+                <ProductIcon className="w-5 h-5 text-indigo-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-white font-semibold text-sm leading-snug">{product.name}</div>
+                <div className="text-slate-400 text-sm font-medium mt-0.5">{money(product.priceCents)}</div>
+              </div>
+            </button>
+          );
+        })}
+        {products.length === 0 && (
+          <p className="col-span-full text-slate-600 text-sm text-center py-8">
+            {searchActive ? "Aucun article ne correspond à cette recherche." : "Aucun produit dans cette catégorie."}
+          </p>
+        )}
+      </div>
+      {optionProduct && (
+        <Modal onClose={() => setOptionProduct(null)}>
+          <div className="p-6 space-y-6">
+            <div>
+              <h2 className="text-white font-bold text-lg">Ajouter une option ?</h2>
+              <p className="text-sm text-slate-400 mt-1">{optionProduct.name} — {money(optionProduct.priceCents)}</p>
+            </div>
+            <div className="space-y-3">
+              {options.map((opt) => {
+                const isSelected = tempSelectedOptions.includes(opt.id);
+                return (
+                  <button key={opt.id} type="button" onClick={() => toggleTempOption(opt.id)}
+                          className={`w-full h-16 flex items-center justify-between px-5 rounded-2xl border transition active:scale-[0.98] ${isSelected ? "bg-indigo-600/20 border-indigo-500 text-white font-bold" : "bg-slate-800 border-slate-700 text-slate-300 font-semibold"}`}>
+                    <span className="flex items-center gap-3">
+                      <span className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${isSelected ? "bg-indigo-600 border-indigo-500" : "border-slate-600"}`}>
+                        {isSelected && <IconCheckCircle2 className="w-4 h-4 text-white" />}
+                      </span>
+                      {opt.name}
+                    </span>
+                    <span className="text-emerald-400 font-semibold">+{money(toCents(opt.additionalPrice))}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-3">
+              <button onClick={() => setOptionProduct(null)} className="flex-1 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold active:scale-[0.98] transition">Sans option</button>
+              <button onClick={confirmOptions} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold active:scale-[0.98] transition">Confirmer</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {cartCount > 0 && (
+        <div className="fixed left-0 right-0 z-30 bg-slate-900 border-t border-slate-800 rounded-t-3xl shadow-2xl" style={{ bottom: "calc(64px + env(safe-area-inset-bottom))" }}>
+          <button onClick={() => setCartOpen((v) => !v)} className="w-full flex items-center justify-between px-5 py-3">
+            <span className="text-slate-300 font-semibold text-sm">Panier — {cartCount} article{cartCount !== 1 ? "s" : ""}</span>
+            <span className="text-emerald-400 font-bold">{money(cartTotalCents)}</span>
+          </button>
+          {cartOpen && (
+            <div className="px-5 pb-3 max-h-52 overflow-y-auto space-y-2">
+              {cartEntries.map((e) => {
+                const product = bar.products.find((p) => p.id === e.productId);
+                const key = `${e.productId}::${optionsKey(e.optionIds)}`;
+                const unitCents = unitPriceCents(product, e.optionIds);
+                const selectedOptNames = e.optionIds.map((oId) => options.find((o) => o.id === oId)?.name).filter(Boolean);
+                return (
+                  <div key={key} className="flex items-center justify-between bg-slate-800 rounded-xl px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="text-white text-sm font-semibold truncate">{product?.name}</div>
+                      {selectedOptNames.length > 0 && <div className="text-amber-400 text-xs">+ {selectedOptNames.join(", ")}</div>}
+                      <div className="text-slate-500 text-xs">{money(unitCents)} / unité</div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button onClick={() => adjustCartQty(key, -1)} className="w-9 h-9 rounded-xl bg-slate-700 flex items-center justify-center active:scale-90 transition">
+                        <IconMinus className="w-4 h-4 text-white" />
+                      </button>
+                      <span className="text-white font-bold w-6 text-center">{e.qty}</span>
+                      <button onClick={() => adjustCartQty(key, 1)} className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center active:scale-90 transition">
+                        <IconPlus className="w-4 h-4 text-white" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div className="px-5 pb-5 pt-1">
+            <button onClick={validateOrder}
+                    className="w-full h-20 rounded-3xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-xl active:scale-[0.98] transition shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 uppercase tracking-wide">
+              <IconCheckCircle2 className="w-7 h-7" />Ajouter — {money(cartTotalCents)}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ClientDetailScreen({ bar, updateBar, noteId, onBack, onOrder }) {
+  const note = (bar.clientNotes || []).find((n) => n.id === noteId);
+  const [showCloseModal, setShowCloseModal] = useState(false);
+  const [sumupError, setSumupError] = useState("");
+
+  if (!note) {
+    return (
+      <div className="p-6">
+        <p className="text-slate-400">Cette ardoise n'existe plus.</p>
+        <button onClick={onBack} className="mt-4 text-indigo-400 font-semibold">Retour</button>
+      </div>
+    );
+  }
+
+  const closeNote = (paymentMethod) => {
+    updateBar((prev) => ({
+      ...prev,
+      clientNotes: prev.clientNotes.map((n) => n.id === noteId ? { ...n, status: "paye", closedAt: new Date().toISOString(), paymentMethod } : n),
+    }));
+    setShowCloseModal(false); onBack();
+  };
+
+  const triggerSumUp = () => {
+    setSumupError("");
+    const amount = fromCents(note.totalAmountCents).toFixed(2);
+    const url = `sumupmerchant://pay/1.0?total=${amount}&currency=EUR&title=${encodeURIComponent("Ardoise_" + note.name)}&callback=${encodeURIComponent(window.location.origin + "/sumup-callback")}`;
+    try {
+      window.location.href = url;
+      setTimeout(() => {
+        setSumupError("L'application SumUp n'a pas répondu. Vérifiez qu'elle est installée sur cet appareil, ou encaissez manuellement puis cliquez sur « Marquer comme Payé ».");
+      }, 1500);
+    } catch {
+      setSumupError("Ce navigateur ne prend pas en charge l'ouverture directe de SumUp.");
+    }
+  };
+
+  return (
+    <div className="pb-10">
+      <TopBar title={note.name} onBack={onBack} />
+      <div className="px-4 pt-4 space-y-4">
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center">
+          <p className="text-slate-400 text-sm font-medium mb-1">Total de l'ardoise</p>
+          <p className="text-5xl font-extrabold text-emerald-400">{money(note.totalAmountCents)}</p>
+          {note.phone && <p className="text-slate-500 text-sm mt-3 flex items-center justify-center gap-1.5"><IconPhone className="w-3.5 h-3.5" /> {note.phone}</p>}
+        </div>
+        <button onClick={() => onOrder(note.id)} className="w-full h-16 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <IconPlus className="w-5 h-5" />Ajouter des articles
+        </button>
+        <div className="grid grid-cols-1 gap-3">
+          <button onClick={triggerSumUp} disabled={note.totalAmountCents === 0}
+                  className="w-full h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <IconCreditCard className="w-5 h-5" />Encaisser avec SumUp
+          </button>
+          {sumupError && (
+            <div className="flex items-start gap-2 text-amber-400 text-sm bg-amber-950/40 border border-amber-900 rounded-xl p-3">
+              <IconAlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /><span>{sumupError}</span>
+            </div>
+          )}
+          <button onClick={() => setShowCloseModal(true)} disabled={note.totalAmountCents === 0}
+                  className="w-full h-16 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 disabled:opacity-40 text-white font-bold active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <IconFileCheck2 className="w-5 h-5" />Marquer comme Payé / Clôturer
+          </button>
+        </div>
+        <div className="mt-6">
+          <h3 className="text-slate-400 font-semibold text-sm mb-2 px-1">Historique de la note</h3>
+          {note.orders.length === 0 ? (
+            <p className="text-slate-600 text-sm px-1">Aucun article ajouté pour l'instant.</p>
+          ) : (
+            <div className="space-y-2">
+              {[...note.orders].reverse().map((order) => (
+                <div key={order.orderId} className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                  <div className="text-slate-500 text-xs font-medium mb-2">
+                    {new Date(order.timestamp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                  </div>
+                  <ul className="space-y-1">
+                    {order.items.map((it, i) => (
+                      <li key={i} className="flex items-center justify-between text-sm">
+                        <span className="text-slate-300">
+                          {it.quantity}x {it.productName}
+                          {it.optionNames && it.optionNames.length > 0 && <span className="text-amber-400"> ({it.optionNames.join(", ")})</span>}
+                        </span>
+                        <span className="text-slate-400 font-medium">{money(it.priceAtPurchaseCents * it.quantity)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      {showCloseModal && (
+        <Modal onClose={() => setShowCloseModal(false)}>
+          <div className="p-6">
+            <h2 className="text-white font-bold text-lg mb-1">Clôturer l'ardoise</h2>
+            <p className="text-slate-400 text-sm mb-1">Montant à régler</p>
+            <p className="text-4xl font-extrabold text-emerald-400 mb-6">{money(note.totalAmountCents)}</p>
+            <p className="text-slate-300 text-sm font-semibold mb-3">Moyen de paiement utilisé</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => closeNote("Espèces")} className="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                <IconBanknote className="w-5 h-5" /> Espèces
+              </button>
+              <button onClick={() => closeNote("Carte Bancaire")} className="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                <IconCreditCard className="w-5 h-5" /> Carte Bancaire
+              </button>
+              <button onClick={() => closeNote("Chèque")} className="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                <IconFileCheck2 className="w-5 h-5" /> Chèque
+              </button>
+              <button onClick={() => closeNote("Autre")} className="h-16 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+                <IconMoreHorizontal className="w-5 h-5" /> Autre
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function AdminTab({ bar, updateBar }) {
+  const [tab, setTab] = useState("products");
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [catInput, setCatInput] = useState("");
+  const [deletingCat, setDeletingCat] = useState(null);
+  const categories = [...(bar.categories || [])].sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const addCategory = () => {
+    const name = catInput.trim();
+    if (!name) return;
+    const newCat = { id: uid("cat"), name, displayOrder: (categories[categories.length - 1]?.displayOrder || 0) + 1 };
+    updateBar((prev) => ({ ...prev, categories: [...prev.categories, newCat] }));
+    setCatInput("");
+  };
+  const renameCategory = (id, name) => {
+    updateBar((prev) => ({ ...prev, categories: prev.categories.map((c) => c.id === id ? { ...c, name } : c) }));
+  };
+  const confirmDeleteCategory = (deleteProducts) => {
+    const catId = deletingCat.id;
+    updateBar((prev) => ({
+      ...prev,
+      categories: prev.categories.filter((c) => c.id !== catId),
+      products: deleteProducts ? prev.products.filter((p) => p.categoryId !== catId) : prev.products,
+    }));
+    setDeletingCat(null);
+  };
+  const saveProduct = (data) => {
+    const priceCents = toCents(parseFloat(data.price) || 0);
+    if (data.id) {
+      updateBar((prev) => ({ ...prev, products: prev.products.map((p) => p.id === data.id ? { ...p, ...data, price: parseFloat(data.price), priceCents } : p) }));
+    } else {
+      const newProduct = { id: uid("prod"), categoryId: data.categoryId, name: data.name, price: parseFloat(data.price), priceCents, imageUrl: data.imageUrl || null };
+      updateBar((prev) => ({ ...prev, products: [...prev.products, newProduct] }));
+    }
+    setEditingProduct(null);
+  };
+  const deleteProduct = (id) => updateBar((prev) => ({ ...prev, products: prev.products.filter((p) => p.id !== id) }));
+
+  return (
+    <div className="pb-28">
+      <TopBar title="La Carte" />
+      <div className="px-4 pt-3 flex gap-2">
+        <button onClick={() => setTab("products")} className={`flex-1 h-12 rounded-2xl font-semibold text-sm transition ${tab === "products" ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-400 border border-slate-800"}`}>Produits</button>
+        <button onClick={() => setTab("categories")} className={`flex-1 h-12 rounded-2xl font-semibold text-sm transition ${tab === "categories" ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-400 border border-slate-800"}`}>Catégories</button>
+      </div>
+      {tab === "categories" && (
+        <div className="px-4 mt-4">
+          <div className="flex gap-2 mb-4">
+            <input value={catInput} onChange={(e) => setCatInput(e.target.value)} placeholder="Nouvelle catégorie..." onKeyDown={(e) => e.key === "Enter" && addCategory()}
+                   className="flex-1 h-12 px-4 rounded-2xl bg-slate-900 text-white placeholder-slate-500 border border-slate-800 focus:border-indigo-500 focus:outline-none" />
+            <button onClick={addCategory} className="w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center active:scale-95 transition shrink-0">
+              <IconPlus className="w-5 h-5 text-white" />
+            </button>
+          </div>
+          <div className="space-y-2">
+            {categories.map((cat) => (
+              <div key={cat.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2">
+                <input defaultValue={cat.name} onBlur={(e) => renameCategory(cat.id, e.target.value.trim() || cat.name)}
+                       className="flex-1 bg-transparent text-white font-semibold px-2 py-2 rounded-xl focus:bg-slate-800 focus:outline-none" />
+                <button onClick={() => setDeletingCat(cat)} className="w-11 h-11 rounded-xl bg-rose-950/60 flex items-center justify-center active:scale-90 transition shrink-0">
+                  <IconTrash2 className="w-4 h-4 text-rose-400" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {tab === "products" && (
+        <div className="px-4 mt-4">
+          <button onClick={() => setEditingProduct({})} className="w-full h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold active:scale-[0.98] transition flex items-center justify-center gap-2 mb-4">
+            <IconPlus className="w-5 h-5" /> Nouveau produit
+          </button>
+          <div className="space-y-2">
+            {categories.map((cat) => {
+              const prods = bar.products.filter((p) => p.categoryId === cat.id);
+              if (prods.length === 0) return null;
+              return (
+                <div key={cat.id} className="mb-4">
+                  <h4 className="text-slate-500 text-xs font-bold uppercase tracking-wide px-1 mb-2">{cat.name}</h4>
+                  <div className="space-y-2">
+                    {prods.map((p) => {
+                      const PIcon = iconFor(p.categoryId);
+                      return (
+                        <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
+                            {p.imageUrl ? <img src={p.imageUrl} alt="" className="w-full h-full object-cover" /> : <PIcon className="w-5 h-5 text-indigo-400" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-white font-semibold text-sm truncate">{p.name}</div>
+                            <div className="text-slate-500 text-xs">{money(p.priceCents)}</div>
+                          </div>
+                          <button onClick={() => setEditingProduct(p)} className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center active:scale-90 transition shrink-0">
+                            <IconPencil className="w-4 h-4 text-slate-300" />
+                          </button>
+                          <button onClick={() => deleteProduct(p.id)} className="w-10 h-10 rounded-xl bg-rose-950/60 flex items-center justify-center active:scale-90 transition shrink-0">
+                            <IconTrash2 className="w-4 h-4 text-rose-400" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {editingProduct && <ProductFormModal product={editingProduct} categories={categories} onClose={() => setEditingProduct(null)} onSave={saveProduct} />}
+      {deletingCat && (
+        <Modal onClose={() => setDeletingCat(null)}>
+          <div className="p-6">
+            <h2 className="text-white font-bold text-lg mb-2">Supprimer « {deletingCat.name} »</h2>
+            <p className="text-slate-400 text-sm mb-6">Que faire des produits actuellement dans cette catégorie ?</p>
+            <div className="space-y-3">
+              <button onClick={() => confirmDeleteCategory(true)} className="w-full h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold active:scale-[0.98] transition">Supprimer aussi les produits</button>
+              <button onClick={() => confirmDeleteCategory(false)} className="w-full h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold active:scale-[0.98] transition">Conserver les produits (à réassigner)</button>
+              <button onClick={() => setDeletingCat(null)} className="w-full h-12 rounded-2xl text-slate-400 font-semibold active:scale-[0.98] transition">Annuler</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function ProductFormModal({ product, categories, onClose, onSave }) {
+  const isNew = !product.id;
+  const [name, setName] = useState(product.name || "");
+  const [price, setPrice] = useState(product.price != null ? String(product.price) : "");
+  const [categoryId, setCategoryId] = useState(product.categoryId || categories[0]?.id || "");
+  const [imageUrl, setImageUrl] = useState(product.imageUrl || "");
+  const fileRef = useRef(null);
+  const handleFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setImageUrl(reader.result);
+    reader.readAsDataURL(file);
+  };
+  return (
+    <Modal onClose={onClose}>
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-white font-bold text-lg">{isNew ? "Nouveau produit" : "Modifier le produit"}</h2>
+          <button onClick={onClose} className="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center">
+            <IconX className="w-5 h-5 text-slate-400" />
+          </button>
+        </div>
+        <label className="block text-sm font-semibold text-slate-300 mb-2">Nom du produit *</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Café Allongé"
+               className="w-full h-14 px-4 rounded-2xl bg-slate-800 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-500 focus:outline-none mb-4" />
+        <label className="block text-sm font-semibold text-slate-300 mb-2">Prix de vente (€) *</label>
+        <input value={price} onChange={(e) => setPrice(e.target.value)} type="number" step="0.01" min="0" placeholder="0.00"
+               className="w-full h-14 px-4 rounded-2xl bg-slate-800 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-500 focus:outline-none mb-4" />
+        <label className="block text-sm font-semibold text-slate-300 mb-2">Catégorie *</label>
+        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full h-14 px-4 rounded-2xl bg-slate-800 text-white border border-slate-700 focus:border-indigo-500 focus:outline-none mb-4">
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <label className="block text-sm font-semibold text-slate-300 mb-2">Image (optionnel)</label>
+        <div className="flex gap-2 mb-2">
+          <input value={imageUrl.startsWith("data:") ? "" : imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="URL d'image..."
+                 className="flex-1 h-12 px-4 rounded-2xl bg-slate-800 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-500 focus:outline-none" />
+          <button onClick={() => fileRef.current?.click()} className="h-12 px-4 rounded-2xl bg-slate-700 text-white font-semibold text-sm shrink-0">Fichier</button>
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+        </div>
+        {imageUrl && <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-800 mb-4"><img src={imageUrl} alt="" className="w-full h-full object-cover" /></div>}
+        {!imageUrl && <p className="text-slate-600 text-xs mb-4">Sans image, une tuile avec l'icône de la catégorie sera utilisée automatiquement.</p>}
+        <button onClick={() => onSave({ id: product.id, name: name.trim(), price, categoryId, imageUrl: imageUrl || null })}
+                disabled={!name.trim() || !price}
+                className="w-full h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold active:scale-[0.98] transition">
+          {isNew ? "Ajouter le produit" : "Enregistrer les modifications"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function isSameDay(iso, date) {
+  const d = new Date(iso);
+  return d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() && d.getDate() === date.getDate();
+}
+
+function HistoryTab({ bar }) {
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [expandedId, setExpandedId] = useState(null);
+  const closedNotes = (bar.clientNotes || []).filter((n) => n.status === "paye" && n.closedAt && isSameDay(n.closedAt, selectedDate));
+  const sorted = [...closedNotes].sort((a, b) => new Date(b.closedAt) - new Date(a.closedAt));
+  const totalCents = closedNotes.reduce((s, n) => s + n.totalAmountCents, 0);
+  const byMethod = closedNotes.reduce((acc, n) => { const m = n.paymentMethod || "Autre"; acc[m] = (acc[m] || 0) + n.totalAmountCents; return acc; }, {});
+  const setQuickDate = (daysAgo) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); setSelectedDate(d); };
+  const isQuick = (daysAgo) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); return isSameDay(d.toISOString(), selectedDate); };
+  const methodIcon = { "Espèces": IconBanknote, "Carte Bancaire": IconCreditCard, "Chèque": IconFileCheck2, "Autre": IconMoreHorizontal };
+  const methodColor = { "Espèces": "text-emerald-400 bg-emerald-950/50", "Carte Bancaire": "text-indigo-400 bg-indigo-950/50", "Chèque": "text-amber-400 bg-amber-950/50", "Autre": "text-slate-400 bg-slate-800" };
+
+  return (
+    <div className="pb-28">
+      <TopBar title="Historique" />
+      <div className="px-4 pt-3">
+        <div className="flex gap-2">
+          {[{ label: "Aujourd'hui", days: 0 }, { label: "Hier", days: 1 }, { label: "Avant-hier", days: 2 }].map(({ label, days }) => (
+            <button key={label} onClick={() => setQuickDate(days)}
+                    className={`flex-1 h-11 rounded-2xl font-semibold text-sm transition ${isQuick(days) ? "bg-indigo-600 text-white" : "bg-slate-900 text-slate-400 border border-slate-800"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2">
+          <label className="flex items-center gap-2 h-12 px-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <IconCalendar className="w-4 h-4 text-slate-500 shrink-0" />
+            <input type="date"
+                   value={new Date(selectedDate.getTime() - selectedDate.getTimezoneOffset() * 60000).toISOString().split("T")[0]}
+                   onChange={(e) => setSelectedDate(new Date(e.target.value + "T12:00:00"))}
+                   className="bg-transparent text-white text-sm flex-1 focus:outline-none [color-scheme:dark]" />
+          </label>
+        </div>
+      </div>
+      <div className="px-4 mt-5">
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5">
+          <p className="text-slate-400 text-sm font-medium mb-1">Chiffre d'affaires du jour</p>
+          <p className="text-4xl font-extrabold text-emerald-400 mb-4">{money(totalCents)}</p>
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-4">
+            <IconListChecks className="w-4 h-4" />
+            {closedNotes.length} note{closedNotes.length !== 1 ? "s" : ""} soldée{closedNotes.length !== 1 ? "s" : ""}
+          </div>
+          {Object.keys(byMethod).length > 0 && (
+            <div className="space-y-2 pt-3 border-t border-slate-800">
+              {Object.entries(byMethod).map(([method, cents]) => {
+                const MIcon = methodIcon[method] || IconMoreHorizontal;
+                return (
+                  <div key={method} className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 text-slate-300"><MIcon className="w-4 h-4" /> {method}</span>
+                    <span className="text-white font-semibold">{money(cents)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="px-4 mt-5">
+        <h3 className="text-slate-400 font-semibold text-sm mb-2 px-1">Archives de la journée</h3>
+        {sorted.length === 0 ? (
+          <p className="text-slate-600 text-sm px-1 py-6 text-center">Aucune ardoise clôturée à cette date.</p>
+        ) : (
+          <div className="space-y-2">
+            {sorted.map((note) => {
+              const expanded = expandedId === note.id;
+              const MIcon = methodIcon[note.paymentMethod] || IconMoreHorizontal;
+              return (
+                <div key={note.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                  <button onClick={() => setExpandedId(expanded ? null : note.id)} className="w-full flex items-center gap-3 p-4 text-left">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${methodColor[note.paymentMethod] || methodColor["Autre"]}`}>
+                      <MIcon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-white font-semibold text-sm truncate">{note.name}</div>
+                      <div className="text-slate-500 text-xs">
+                        {new Date(note.closedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · {note.paymentMethod}
+                      </div>
+                    </div>
+                    <span className="text-emerald-400 font-bold shrink-0">{money(note.totalAmountCents)}</span>
+                  </button>
+                  {expanded && (
+                    <div className="px-4 pb-4 border-t border-slate-800 pt-3">
+                      {note.orders.flatMap((o) => o.items).length === 0 ? (
+                        <p className="text-slate-600 text-sm">Aucun détail disponible.</p>
+                      ) : (
+                        <ul className="space-y-1">
+                          {note.orders.flatMap((o) => o.items).map((it, i) => (
+                            <li key={i} className="flex items-center justify-between text-sm">
+                              <span className="text-slate-300">
+                                {it.quantity}x {it.productName}
+                                {it.optionNames && it.optionNames.length > 0 && <span className="text-amber-400"> ({it.optionNames.join(", ")})</span>}
+                              </span>
+                              <span className="text-slate-500">{money(it.priceAtPurchaseCents * it.quantity)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BottomNav({ tab, setTab }) {
+  const items = [
+    { id: "notes", label: "Ardoises", icon: IconUsers },
+    { id: "admin", label: "La Carte", icon: IconSettings },
+    { id: "history", label: "Historique", icon: IconHistory },
+  ];
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800 flex px-2 pb-[env(safe-area-inset-bottom)]">
+      {items.map(({ id, label, icon: NavIcon }) => (
+        <button key={id} onClick={() => setTab(id)} className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 active:scale-95 transition">
+          <div className={`w-12 h-9 rounded-2xl flex items-center justify-center transition ${tab === id ? "bg-indigo-600" : ""}`}>
+            <NavIcon className={`w-5 h-5 ${tab === id ? "text-white" : "text-slate-500"}`} />
+          </div>
+          <span className={`text-xs font-semibold ${tab === id ? "text-indigo-300" : "text-slate-600"}`}>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CampArdoise() {
+  const [barPassword, setBarPassword] = useState(() => localStorage.getItem(SESSION_KEY) || null);
+  const [bar, updateBar] = useBarState(barPassword);
+  const [tab, setTab] = useState("notes");
+  const [view, setView] = useState({ screen: "list" });
+
+  const enterBar = (pwd) => { localStorage.setItem(SESSION_KEY, pwd); setBarPassword(pwd); };
+
+  if (!barPassword || !bar) return <AuthScreen onEnter={enterBar} />;
+
+  return (
+    <div className="min-h-screen bg-slate-950 font-sans" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+      {tab === "notes" && view.screen === "list" && (
+        <ClientNotesTab bar={bar} updateBar={updateBar} onOpenClient={(id) => setView({ screen: "detail", noteId: id })} />
+      )}
+      {tab === "notes" && view.screen === "detail" && (
+        <ClientDetailScreen bar={bar} updateBar={updateBar} noteId={view.noteId} onBack={() => setView({ screen: "list" })} onOrder={(id) => setView({ screen: "order", noteId: id })} />
+      )}
+      {tab === "notes" && view.screen === "order" && (
+        <OrderScreen bar={bar} updateBar={updateBar} noteId={view.noteId} onBack={() => setView({ screen: "detail", noteId: view.noteId })} />
+      )}
+      {tab === "admin" && <AdminTab bar={bar} updateBar={updateBar} />}
+      {tab === "history" && <HistoryTab bar={bar} />}
+      <BottomNav tab={tab} setTab={(t) => { setTab(t); setView({ screen: "list" }); }} />
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<CampArdoise />);
+</script>
+</body>
+</html>
